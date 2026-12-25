@@ -1,0 +1,23 @@
+diff --git a/gradle.properties b/gradle.properties
+index 7150c23a12fa09be72af4cb2f1957e643f7cb0f0..2d439b02820590d072bf348c92fee4ed73ddb9b3 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -9 +9 @@
+-# org.gradle.jvmargs=-Xmx2048m -XX:MaxPermSize=512m -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8
++# org.gradle.jvmargs=-Djava.net.preferIPv4Stack=true -XX:ActiveProcessorCount=4 -XX:MaxHeapFreeRatio=30 -XX:MinHeapFreeRatio=10 -Xmx2048m -XX:MaxPermSize=512m -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8
+@@ -14 +14 @@
+-# org.gradle.parallel=true
++# org.gradle.parallel=false
+@@ -23 +23 @@
+-org.gradle.jvmargs=-Xmx8g -XX:MaxMetaspaceSize=1g
++org.gradle.jvmargs=-Djava.net.preferIPv4Stack=true -XX:ActiveProcessorCount=4 -XX:MaxHeapFreeRatio=30 -XX:MinHeapFreeRatio=10 -Xmx4900m -XX:MaxMetaspaceSize=1g
+@@ -25 +25 @@
+-org.gradle.parallel=true
++org.gradle.parallel=false
+@@ -28 +28 @@
+-android.enableJetifier=true
++android.enableJetifier=false
+@@ -46,0 +47,3 @@
++
++org.gradle.workers.max=3
++kotlin.compiler.execution.strategy=in-process

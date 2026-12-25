@@ -1,0 +1,13 @@
+*.apk
+*.keystore
+*.jks
+*.pem
+.env*
+.local*
+local.properties
+.gradle/
+build/
+.wrangler/
+node_modules/
+__pycache__/
+source/

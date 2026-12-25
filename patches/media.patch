@@ -1,0 +1,23 @@
+diff --git a/libraries/effect_ndk/build.gradle.kts b/libraries/effect_ndk/build.gradle.kts
+index 49b086e923a502615f1df52cfcfb21e870c2091c..5700a1f31c9513e6e209a689e55daf9761061b79 100644
+--- a/libraries/effect_ndk/build.gradle.kts
++++ b/libraries/effect_ndk/build.gradle.kts
+@@ -17,17 +17,7 @@ plugins { id("media3.android-library") }
+ android {
+   namespace = "androidx.media3.effect.ndk"
+ 
+-  defaultConfig {
+-    externalNativeBuild {
+-      cmake {
+-        arguments.add("-DANDROID_WEAK_API_DEFS=ON")
+-        arguments.add("-Werror=unguarded-availability")
+-        targets.add("hardwareBufferJNI")
+-      }
+-    }
+-  }
+-  externalNativeBuild { cmake { path = file("src/main/jni/CMakeLists.txt") } }
+-
++  // Only test targets reference this module. cclient ships the Forkgram release JNI libraries.
+   sourceSets {
+     getByName("androidTest").assets.directories.add("../test_data/src/test/assets/")
+     getByName("test").assets.directories.add("../test_data/src/test/assets/")

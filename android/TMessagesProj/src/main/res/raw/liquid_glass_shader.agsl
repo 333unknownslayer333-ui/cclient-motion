@@ -1,0 +1,62 @@
+uniform shader img;
+
+uniform float2 center;
+uniform float2 size;
+uniform float4 radius;
+uniform float thickness;
+uniform float refract_index;
+uniform float refract_intensity;
+uniform float4 foreground_color_premultiplied;
+
+half4 srcOver(half4 src, half4 dst) {
+    half3 outRGB = (src.rgb + dst.rgb * (1.0 - src.a));
+    float outA = src.a + (1.0 - src.a) * dst.a;
+    return half4(outRGB, outA);
+}
+
+half4 panel(half4 background, half4 tint) {
+  half3 weights = half3(0.2126,0.7152,0.0722);
+  half lightness = dot(background.rgb,weights);
+  half theme = smoothstep(0.34*tint.a,0.64*tint.a+0.001,dot(tint.rgb,weights));
+  half risk = mix(lightness, 1.0-lightness,theme);
+  half strength = 0.58+0.55*smoothstep(0.14,0.83,risk);
+  return srcOver(tint*strength,background);
+}
+
+half4 main(in float2 fragCoord) {
+  half2 p = fragCoord - center;
+  // Use one rounded rectangle distance and its analytic gradient.
+  half2 corners = (p.x > 0.0) ? radius.xy : radius.zw;
+  half r = (p.y > 0.0) ? corners.x : corners.y;
+  half2 q = abs(p) - size + r;
+  half2 uv = fragCoord;
+  // Away from rounded corners the signed distance is max(q.x,q.y) - r.
+  // Interior pixels need only the live background and tint, never the normal.
+  if (min(q.x,q.y) <= 0.0 && max(q.x,q.y) - r < -thickness - 0.25) {
+    return panel(img.eval(uv),half4(foreground_color_premultiplied));
+  }
+  half2 radial = max(q, 0.0);
+  half arc = length(radial);
+  half sdRaw = arc + min(max(q.x, q.y), 0.0) - r;
+  // past the edge the lens goes on as at the edge: the outline clips it, but a downsampled glass is upscaled over it
+  half sd = min(sdRaw, 0.0);
+  half4 coat = half4(foreground_color_premultiplied);
+  if (thickness > 0.01 && sd > -thickness) {
+  half2 axis = q.x > q.y ? half2(1.0, 0.0) : half2(0.0, 1.0);
+  half2 grad = arc > 0.001 ? radial / max(arc, 0.001) : axis;
+  grad *= half2(p.x < 0.0 ? -1.0 : 1.0, p.y < 0.0 ? -1.0 : 1.0);
+  half n_cos = max(thickness + sd, 0.0) / thickness;
+  half n_cos2 = n_cos * n_cos;
+  half n_sin = sqrt(max(0.0, 1.0 - n_cos2));
+  half3 normal = half3(grad * n_cos, n_sin);
+
+  half3 refract_vec = refract(half3(0.0, 0.0, -1.0), normal, 1.0 / refract_index);
+  half refract_length = thickness * (n_sin + 1.42) / -refract_vec.z;
+
+  uv += refract_vec.xy * refract_length * refract_intensity;
+  // on a small shape the edge samples past the far side: stay within the shape, whatever the grid of a downsampled node
+  uv = clamp(uv, center - size + 0.5, center + size - 0.5);
+
+  }
+  return panel(img.eval(uv),coat);
+}
