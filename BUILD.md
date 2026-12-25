@@ -1,4 +1,4 @@
-# cclient Motion · Android · 742109
+# cclient Motion · Android · 742119
 
 Неофициальный клиент на базе [Forkgram 13.4.7.0](https://github.com/forkgram/TelegramAndroid/tree/e8c7c4ae77e416a228eeebb79f77b83b786fbffe). Пакет `org.cclient.fork.motion`. Лицензия базового проекта и изменений Android — GPL, см. LICENSE и заголовки файлов.
 
@@ -6,15 +6,15 @@
 
 ## Как проверить полученный APK
 
-Для файла cclient-motion-look.apk получены следующие значения.
+Для файла cclient-motion-742119.apk получены следующие значения.
 
-- SHA-256 APK — 958ffd0152f6bfd073a90a5aa8c4e87ffb7c4ab72570ad00835b8559215ddd50
+- SHA-256 APK — 7fcab9f4965dcfce10367b60a791e31635e790f9252e62d52cd8998265d09ff6
 - SHA-256 сертификата подписи — 6e7abf2df4c41ddf9d6bd43d4bbae9c8135e614ab2141305ecc4e0d8c04fd9f8
 
 В PowerShell выполните команды ниже. apksigner входит в Android SDK Build Tools.
 
-    Get-FileHash .\cclient-motion-look.apk -Algorithm SHA256
-    apksigner verify --verbose --print-certs .\cclient-motion-look.apk
+    Get-FileHash .\cclient-motion-742119.apk -Algorithm SHA256
+    apksigner verify --verbose --print-certs .\cclient-motion-742119.apk
 
 Хеш идентифицирует конкретный файл. Сравните сертификат с ранее полученной доверенной версией Motion. Совпадение хеша или подписи не доказывает безопасность кода. Перед публикацией проверены применение изменений и сборка двух libccore.so из Rust. Остальные четыре файла .so сверены с базовым APK. Полная побайтовая воспроизводимость подписанного APK не проверялась. Код Worker в архиве — снимок, сервер может обновляться отдельно.
 

@@ -53,7 +53,7 @@ public final class LiquidLight {
         }
         // Sample only frames the host already draws.
         float time=(android.view.animation.AnimationUtils.currentAnimationTimeMillis()%3600000L)*.001f;
-        if (shape==null && radius>0 && h<=140*dp && !failed && android.os.Build.VERSION.SDK_INT>=33 && c.isHardwareAccelerated()) {
+        if (Zoom.glassRim && shape==null && radius>0 && h<=140*dp && !failed && android.os.Build.VERSION.SDK_INT>=33 && c.isHardwareAccelerated()) {
             try {
                 drawLens(c,l,t,r,b,Math.min(radius,Math.min(w,h)*.5f),dp,time,alpha,changed);
                 return;
@@ -76,6 +76,7 @@ public final class LiquidLight {
         paint.setShader(wash);
         paint.setAlpha((int)(255*strength));
         render(c,l,t,r,b,radius,shape);
+        if (!Zoom.glassRim) return;
         paint.setStyle(Paint.Style.STROKE);
         paint.setShader(edge);
         float spread=Math.min(Math.min(w,h)*.15f,6*dp);

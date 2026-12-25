@@ -79,6 +79,7 @@ public final class GlassRimRenderer {
             light.rounded(canvas,left,top,right,bottom,radii,alpha);
             return;
         }
+        if (!lagoon.Zoom.glassRim) return;
         if (rim.hasRing()) {
             drawLayer(canvas, RING, left, top, right, bottom, rim, rim.ringColor, alpha);
         }
@@ -108,6 +109,7 @@ public final class GlassRimRenderer {
             light.draw(canvas,left,top,right,bottom,0,shape,alpha);
             return;
         }
+        if (!lagoon.Zoom.glassRim) return;
         if (rim.hasRing()) {
             drawPathLayer(canvas, RING, shape, shapeKey, left, top, right, bottom, rim, rim.ringColor, alpha);
         }

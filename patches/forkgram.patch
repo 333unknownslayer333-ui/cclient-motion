@@ -2656,7 +2656,7 @@ index 291afe9ef889328800dd9bd8ac4a5efeda739382..3c35996794878bce21d8c9ab1f60e616
                  ColoredImageSpan span = new ColoredImageSpan(R.drawable.msg_mini_premiumlock);
                  span.setTopOffset(1);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 5819b4a1bdf73bb9319694c0d9a65b46f116a882..789a043b6ebda76e57c27cbd74d7ed32e21ac3c0 100644
+index 5819b4a1bdf73bb9319694c0d9a65b46f116a882..beb88a0b01ee6e28ea392daf7a87d4dd75701ca1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 @@ -1841,6 +1841,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
@@ -2755,7 +2755,7 @@ index 5819b4a1bdf73bb9319694c0d9a65b46f116a882..789a043b6ebda76e57c27cbd74d7ed32
                      currentBackgroundShadowDrawable.draw(canvas);
                  }
  
-+                if (lagoon.Zoom.bubbleRim && !lagoon.Zoom.simpleGlass && currentPosition == null && !isDrawSelectionBackground()
++                if (lagoon.Zoom.glassRim && lagoon.Zoom.bubbleRim && !lagoon.Zoom.simpleGlass && currentPosition == null && !isDrawSelectionBackground()
 +                        && transitionParams.changePinnedBottomProgress == 1f && currentMessageObject != null
 +                        && !currentMessageObject.isSticker() && !currentMessageObject.isRoundVideo()) {
 +                    if (bubbleLight == null) bubbleLight = new lagoon.BubbleLight();
@@ -3884,7 +3884,7 @@ index 3bef6abfedc19bfc374e43e0502c8b7f6323b23f..5c77fc3ce8167aeb27f37c4176020774
              }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/GlassRimRenderer.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/GlassRimRenderer.java
-index 7a9342ed6061198d62f76aebf5b30eaed82754b1..451e9f7cd546a8517ab849135835185daae94d38 100644
+index 7a9342ed6061198d62f76aebf5b30eaed82754b1..23fdbd736a72c4b33367a1029b8d04bd94850fe1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/GlassRimRenderer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/GlassRimRenderer.java
 @@ -64,6 +64,7 @@ public final class GlassRimRenderer {
@@ -3895,7 +3895,7 @@ index 7a9342ed6061198d62f76aebf5b30eaed82754b1..451e9f7cd546a8517ab849135835185d
  
      /** Draws the rim of the rounded rect (left, top, right, bottom; radii as in Path#addRoundRect), faded by alpha. */
      public void draw(@NonNull Canvas canvas, float left, float top, float right, float bottom,
-@@ -73,6 +74,11 @@ public final class GlassRimRenderer {
+@@ -73,6 +74,12 @@ public final class GlassRimRenderer {
              return;
          }
          fitRadii(shapeRadii, w, h, radii);
@@ -3904,10 +3904,11 @@ index 7a9342ed6061198d62f76aebf5b30eaed82754b1..451e9f7cd546a8517ab849135835185d
 +            light.rounded(canvas,left,top,right,bottom,radii,alpha);
 +            return;
 +        }
++        if (!lagoon.Zoom.glassRim) return;
          if (rim.hasRing()) {
              drawLayer(canvas, RING, left, top, right, bottom, rim, rim.ringColor, alpha);
          }
-@@ -89,7 +95,7 @@ public final class GlassRimRenderer {
+@@ -89,7 +96,7 @@ public final class GlassRimRenderer {
  
      /**
       * Draws the rim of any shape: its path (in the coordinates of the canvas, within left, top, right, bottom) and a key
@@ -3916,7 +3917,7 @@ index 7a9342ed6061198d62f76aebf5b30eaed82754b1..451e9f7cd546a8517ab849135835185d
       */
      public void drawPath(@NonNull Canvas canvas, @NonNull Path shape, long shapeKey, float left, float top, float right, float bottom,
                           @NonNull GlassRim rim, float alpha) {
-@@ -97,6 +103,11 @@ public final class GlassRimRenderer {
+@@ -97,6 +104,12 @@ public final class GlassRimRenderer {
          if (w < 1 || h < 1 || alpha <= 0) {
              return;
          }
@@ -3925,10 +3926,11 @@ index 7a9342ed6061198d62f76aebf5b30eaed82754b1..451e9f7cd546a8517ab849135835185d
 +            light.draw(canvas,left,top,right,bottom,0,shape,alpha);
 +            return;
 +        }
++        if (!lagoon.Zoom.glassRim) return;
          if (rim.hasRing()) {
              drawPathLayer(canvas, RING, shape, shapeKey, left, top, right, bottom, rim, rim.ringColor, alpha);
          }
-@@ -111,33 +122,63 @@ public final class GlassRimRenderer {
+@@ -111,33 +124,63 @@ public final class GlassRimRenderer {
          }
      }
  
@@ -4011,7 +4013,7 @@ index 7a9342ed6061198d62f76aebf5b30eaed82754b1..451e9f7cd546a8517ab849135835185d
          final int opaque = color | 0xFF000000;
          if (filters[layer] == null || filterColors[layer] != opaque) {
              filterColors[layer] = opaque;
-@@ -148,43 +189,6 @@ public final class GlassRimRenderer {
+@@ -148,43 +191,6 @@ public final class GlassRimRenderer {
          return paint.getAlpha() > 0;
      }
  
@@ -4055,7 +4057,7 @@ index 7a9342ed6061198d62f76aebf5b30eaed82754b1..451e9f7cd546a8517ab849135835185d
      private static void drawInnerStroke(Canvas c, Path shape, float width, Paint p) {
          c.save();
          c.clipPath(shape);
-@@ -204,6 +208,8 @@ public final class GlassRimRenderer {
+@@ -204,6 +210,8 @@ public final class GlassRimRenderer {
      }
  
      private void drawLayer(Canvas canvas, int layer, float left, float top, float right, float bottom, GlassRim rim, int color, float alpha) {
@@ -4064,7 +4066,7 @@ index 7a9342ed6061198d62f76aebf5b30eaed82754b1..451e9f7cd546a8517ab849135835185d
          final int w = Math.round(right - left), h = Math.round(bottom - top);
          final Geometry g = geometry(layer, rim, radii, w, h);
          final long key = g.key();
-@@ -290,8 +296,6 @@ public final class GlassRimRenderer {
+@@ -290,8 +298,6 @@ public final class GlassRimRenderer {
          for (int i = 0; i < 8; i++) {
              g.radii[i] = Math.round(radii[i] * 4);
          }
@@ -4073,7 +4075,7 @@ index 7a9342ed6061198d62f76aebf5b30eaed82754b1..451e9f7cd546a8517ab849135835185d
          if (layer == STROKE) {
              g.offsetX = g.offsetY = 0;
              g.ringWidth = Math.round(rim.strokeWidth * 16);
-@@ -305,6 +309,8 @@ public final class GlassRimRenderer {
+@@ -305,6 +311,8 @@ public final class GlassRimRenderer {
              g.ringSides = Math.round(rim.ringSides * 1000);
              g.ringExp = rim.isEvenRing() ? 0 : Math.round(rim.ringExp * 1000);
          } else {

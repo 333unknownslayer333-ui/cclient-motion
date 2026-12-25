@@ -1,5 +1,5 @@
 diff --git a/gradle.properties b/gradle.properties
-index 7150c23a12fa09be72af4cb2f1957e643f7cb0f0..2d439b02820590d072bf348c92fee4ed73ddb9b3 100644
+index 7150c23a12fa09be72af4cb2f1957e643f7cb0f0..a6ce0fe31a6fe1ca51f757bb6a11627db76b0878 100644
 --- a/gradle.properties
 +++ b/gradle.properties
 @@ -9 +9 @@
@@ -17,6 +17,9 @@ index 7150c23a12fa09be72af4cb2f1957e643f7cb0f0..2d439b02820590d072bf348c92fee4ed
 @@ -28 +28 @@
 -android.enableJetifier=true
 +android.enableJetifier=false
+@@ -41 +41 @@
+-ADDITIONAL_BUILD_NUMBER=0
++ADDITIONAL_BUILD_NUMBER=1
 @@ -46,0 +47,3 @@
 +
 +org.gradle.workers.max=3

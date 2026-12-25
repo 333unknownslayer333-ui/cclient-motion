@@ -11,7 +11,7 @@ public class Zoom {
  public static volatile boolean simpleGlass, light, ghost;
  public static volatile boolean compactKeyboard=true;
  public static volatile boolean localPremium;
- public static volatile boolean bubbleRim=true;
+ public static volatile boolean bubbleRim=true, glassRim=true;
  static boolean userSimple,userLight;
  static int pressure;
  static void refreshQuality(int level){
@@ -159,6 +159,7 @@ public class Zoom {
    DeviceBudget.init(c);
    userSimple=!settings.getBoolean("glass_effect_2",android.os.Build.VERSION.SDK_INT>=33 || DeviceBudget.tier!=DeviceBudget.LOW);
    localPremium=settings.getBoolean("local_premium",false);
+   glassRim=settings.getBoolean("glass_rim",true);
    bubbleRim=settings.getBoolean("bubble_rim",true);
    ghost=settings.getBoolean("ghost",false); compactKeyboard=settings.getBoolean("compact_keyboard",true);
    if (!settings.getBoolean("effects_restored_v1", false)) {

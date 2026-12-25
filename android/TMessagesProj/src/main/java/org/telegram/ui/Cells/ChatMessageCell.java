@@ -18277,7 +18277,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                     currentBackgroundShadowDrawable.draw(canvas);
                 }
 
-                if (lagoon.Zoom.bubbleRim && !lagoon.Zoom.simpleGlass && currentPosition == null && !isDrawSelectionBackground()
+                if (lagoon.Zoom.glassRim && lagoon.Zoom.bubbleRim && !lagoon.Zoom.simpleGlass && currentPosition == null && !isDrawSelectionBackground()
                         && transitionParams.changePinnedBottomProgress == 1f && currentMessageObject != null
                         && !currentMessageObject.isSticker() && !currentMessageObject.isRoundVideo()) {
                     if (bubbleLight == null) bubbleLight = new lagoon.BubbleLight();

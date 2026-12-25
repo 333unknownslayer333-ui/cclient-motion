@@ -37,7 +37,9 @@ public final class ClientSettings extends UniversalFragment {
             rows.add(asCheck(3,"Размытие движения").setChecked(!lite&&Motion.blur).setEnabled(!lite));
         rows.add(asShadow("Упрощённый режим убирает стекло, размытие движения и часть анимаций. После выключения прежние настройки восстановятся."));
         rows.add(asHeader("Оформление"));
-        rows.add(asCheck(16,"Переливающаяся обводка сообщений").setChecked(Zoom.bubbleRim));
+        rows.add(asCheck(17,"Обводка стекла").setChecked(Zoom.glassRim));
+        rows.add(asCheck(16,"Переливающаяся обводка сообщений").setChecked(Zoom.glassRim && Zoom.bubbleRim).setEnabled(Zoom.glassRim));
+        rows.add(asShadow("Выключите обводку стекла, чтобы убрать контуры кнопок, панелей и сообщений. Размытие и прозрачность сохранятся."));
         rows.add(asCheck(15,"Локальный Telegram Premium").setChecked(Zoom.localPremium));
         rows.add(asShadow("В «Оформлении профиля» можно менять цвет фона, имени и цитат. Также доступны звезда у имени, метки папок, видеоаватары при автовоспроизведении, градиенты аватара, значки приложения и компактная панель эмодзи. Подписка и серверные лимиты не меняются."));
         rows.add(asButton(4,"Оформление профиля"));
@@ -107,7 +109,12 @@ public final class ClientSettings extends UniversalFragment {
                 Zoom.setGhost(!Zoom.ghost);
                 p.edit().putBoolean("ghost",Zoom.ghost).apply();
                 break;
+            case 17:
+                Zoom.glassRim=!Zoom.glassRim;
+                p.edit().putBoolean("glass_rim",Zoom.glassRim).apply();
+                break;
             case 16:
+                if(!Zoom.glassRim)return;
                 Zoom.bubbleRim=!Zoom.bubbleRim;
                 p.edit().putBoolean("bubble_rim",Zoom.bubbleRim).apply();
                 break;
@@ -124,6 +131,11 @@ public final class ClientSettings extends UniversalFragment {
             Quality q=Quality.current.get();
             if(q!=null)q.schedule();
             a.getWindow().getDecorView().invalidate();
+        }
+        if(i.id==16 || i.id==17) {
+            GlassButton.themeRevision++;
+            a.getWindow().getDecorView().invalidate();
+            getNotificationCenter().postNotificationName(org.telegram.messenger.NotificationCenter.updateInterfaces, org.telegram.messenger.MessagesController.UPDATE_MASK_ALL);
         }
         refresh();
     }
