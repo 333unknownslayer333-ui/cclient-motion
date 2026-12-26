@@ -2558,6 +2558,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
                             - chatAvatarContainer.getLeftPadding()
                             + p + dp(3);
                     chatAvatarContainer.setTranslationX(translationX);
+                    chatAvatarContainer.positionClo(width-p-dp(4));
                     chatAvatarContainer.setPivotX((chatAvatarContainer.getMeasuredWidth()) / 2f - translationX );
                 } else {
                     left = leftDefault;

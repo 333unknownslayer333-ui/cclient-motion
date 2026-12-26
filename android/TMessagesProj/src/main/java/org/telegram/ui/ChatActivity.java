@@ -1288,6 +1288,37 @@ public class ChatActivity extends BaseFragment implements
     public final static int OPTION_APPLY_LOCALIZATION_OR_THEME = 5;
     public final static int OPTION_SHARE = 6;
     public final static int OPTION_SAVE_TO_GALLERY2 = 7;
+    private boolean allowChatClo(){
+        return currentEncryptedChat==null && chatMode==0 && !isReport() && !inPreviewMode
+            && ((dialog_id>0 && currentUser!=null && !currentUser.bot && !currentUser.deleted && dialog_id!=777000)
+            || (dialog_id<0 && currentChat!=null && !currentChat.noforwards && !currentChat.broadcast
+            && ChatObject.canSendMessages(currentChat))) && lagoon.Clo.chatEnabled(getParentActivity());
+    }
+    private void updateChatClo(){
+        if(avatarContainer==null)return;
+        boolean enabled=allowChatClo();
+        if(avatarContainer.hasCloButton()==enabled)return;
+        if(!enabled){avatarContainer.setCloButton(null);return;}
+        View icon=lagoon.Clo.miniIcon(getParentActivity());
+        icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
+        icon.setContentDescription("Clo — помочь с ответом");
+        icon.setOnClickListener(v->composeWithClo());
+        avatarContainer.setCloButton(icon);
+    }
+    private void composeWithClo(){
+        final android.app.Activity host=getParentActivity();
+        final long peer=dialog_id;
+        if(host==null || !allowChatClo() || chatActivityEnterView==null || chatActivityEnterView.isEditingMessage())return;
+        lagoon.Clo.compose(host,currentAccount,peer,messages,answer->{
+            if(host!=getParentActivity()||peer!=dialog_id||!allowChatClo()||chatActivityEnterView==null||chatActivityEnterView.isEditingMessage())return;
+            if(!TextUtils.isEmpty(chatActivityEnterView.getFieldText())){
+                android.widget.Toast.makeText(host,"Сначала закончи текущий черновик",android.widget.Toast.LENGTH_SHORT).show();
+                return;
+            }
+            chatActivityEnterView.setFieldText(answer);
+            chatActivityEnterView.openKeyboard();
+        });
+    }
     public final static int OPTION_REPLY = 8;
     public final static int OPTION_ADD_TO_STICKERS_OR_MASKS = 9;
     public final static int OPTION_SAVE_TO_DOWNLOADS_OR_MUSIC = 10;
@@ -4573,6 +4604,7 @@ public class ChatActivity extends BaseFragment implements
             }
         };
         avatarContainer.setGlassMode();
+        updateChatClo();
         avatarContainer.allowShorterStatus = true;
         avatarContainer.premiumIconHiddable = true;
         avatarContainer.allowDrawStories = dialog_id < 0 && !isTopic;
@@ -29794,6 +29826,7 @@ public class ChatActivity extends BaseFragment implements
     @Override
     public void onTransitionAnimationStart(boolean isOpen, boolean backward) {
         super.onTransitionAnimationStart(isOpen, backward);
+        if(isOpen)lagoon.Clo.enteringChat(getParentActivity());
         if (!isOpen && backward) lagoon.Zoom.startExit(fragmentView);
         startMs = System.currentTimeMillis();
         int[] alowedNotifications = null;
@@ -32418,6 +32451,7 @@ public class ChatActivity extends BaseFragment implements
     @Override
     public void onResume() {
         super.onResume();
+        updateChatClo();
         updateGreetingStickerVisibility();
         if (chatAdapter != null && lastWidgetPreference != org.telegram.messenger.forkgram.MessageWidgets.disabled()) {
             lastWidgetPreference = org.telegram.messenger.forkgram.MessageWidgets.disabled();

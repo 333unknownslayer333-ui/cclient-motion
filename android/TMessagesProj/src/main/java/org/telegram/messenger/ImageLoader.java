@@ -1328,6 +1328,8 @@ public class ImageLoader {
 
                             float photoW = opts.outWidth;
                             float photoH = opts.outHeight;
+                            int nativeSample=lagoon.FeedJpeg.sample(photoW,photoH,w_filter,h_filter,0);
+                            if(nativeSample>0){ opts.inJustDecodeBounds=false; opts.inSampleSize=nativeSample; } else {
                             float scaleFactor;
                             if (w_filter >= h_filter && photoW > photoH) {
                                 scaleFactor = Math.max(photoW / w_filter, photoH / h_filter);
@@ -1347,6 +1349,7 @@ public class ImageLoader {
                             } else {
                                 opts.inSampleSize = (int) scaleFactor;
                             }
+                            }
                         }
                     } else if (mediaThumbPath != null) {
                         opts.inJustDecodeBounds = true;
@@ -1358,6 +1361,8 @@ public class ImageLoader {
                         int photoH2 = opts.outHeight;
                         opts.inJustDecodeBounds = false;
                         int screenSize = Math.max(66, Math.min(AndroidUtilities.getRealScreenSize().x, AndroidUtilities.getRealScreenSize().y));
+                        int nativeSample=lagoon.FeedJpeg.sample(photoW2,photoH2,screenSize,screenSize,1);
+                        if(nativeSample>0){ opts.inJustDecodeBounds=false; opts.inSampleSize=nativeSample; } else {
                         float scaleFactor = (Math.min(photoH2, photoW2) / (float) screenSize) * 6f;
                         if (scaleFactor < 1) {
                             scaleFactor = 1;
@@ -1370,6 +1375,7 @@ public class ImageLoader {
                             opts.inSampleSize = sample;
                         } else {
                             opts.inSampleSize = (int) scaleFactor;
+                        }
                         }
                     }
                 } catch (Throwable e) {
@@ -4096,6 +4102,8 @@ public class ImageLoader {
         if (scaleFactor < 1) {
             scaleFactor = 1;
         }
+        int nativeSample=lagoon.FeedJpeg.sample(photoW,photoH,maxWidth,maxHeight,useMaxScale?2:3);
+        if(nativeSample>0){ bmOptions.inJustDecodeBounds=false; bmOptions.inSampleSize=nativeSample; } else {
         bmOptions.inJustDecodeBounds = false;
         bmOptions.inSampleSize = (int) scaleFactor;
         if (bmOptions.inSampleSize % 2 != 0) {
@@ -4104,6 +4112,7 @@ public class ImageLoader {
                 sample *= 2;
             }
             bmOptions.inSampleSize = sample;
+        }
         }
 
         Matrix matrix = null;

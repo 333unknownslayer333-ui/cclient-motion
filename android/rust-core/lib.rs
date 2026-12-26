@@ -15,6 +15,36 @@ pub unsafe extern "system" fn Java_lagoon_RustCore_sortRows(env:Handle,_:Handle,
     let base=address(env,buf) as *mut u64;
     if base.is_null(){return 0}
     let n=count as usize;
+    // A changed timestamp usually displaces just one dialog. Verify both
+    // sorted runs before modifying the input, then move only the affected range.
+    let key=|i:usize| base.add(i).read_unaligned();
+    let mut pivot=1;
+    while pivot<n && key(pivot-1)>=key(pivot) {pivot+=1;}
+    if pivot==n {return 1}
+    let mut tail=pivot+1;
+    while tail<n && key(tail-1)>=key(tail) {tail+=1;}
+    if tail==n {
+        if pivot+1==n || key(pivot-1)>=key(pivot+1) {
+            let item=key(pivot);
+            let mut j=pivot;
+            while j>0 && key(j-1)<item {
+                base.add(j).write_unaligned(key(j-1));
+                j-=1;
+            }
+            base.add(j).write_unaligned(item);
+            return 1
+        }
+        if pivot==1 || key(pivot-2)>=key(pivot) {
+            let item=key(pivot-1);
+            let mut j=pivot-1;
+            while j+1<n && key(j+1)>item {
+                base.add(j).write_unaligned(key(j+1));
+                j+=1;
+            }
+            base.add(j).write_unaligned(item);
+            return 1
+        }
+    }
     let mut width=1;
     let mut src=base;
     let mut dst=base.add(n);
@@ -220,4 +250,65 @@ pub unsafe extern "system" fn Java_lagoon_RustCore_scrollRows(
         p.add(1).write_unaligned(if scale!=0 && shrink>0.095 {shrink} else {0.0});
     }
     wave
+}
+
+unsafe fn floats(env:Handle,buf:Handle,n:usize)->*mut f32 {
+    if buf.is_null(){return core::ptr::null_mut()}
+    let api=*(env as *const *const Handle);
+    let addr:unsafe extern "system" fn(Handle,Handle)->Handle=core::mem::transmute(*api.add(230));
+    let cap:unsafe extern "system" fn(Handle,Handle)->i64=core::mem::transmute(*api.add(231));
+    if cap(env,buf)<(4*n) as i64{return core::ptr::null_mut()}
+    addr(env,buf) as *mut f32
+}
+#[no_mangle]
+pub unsafe extern "system" fn Java_lagoon_RustCore_timeline(env:Handle,_:Handle,buf:Handle,mode:i32,ms:i32)->u8 {
+    if !(1..=4096).contains(&ms){return 0}
+    let ptr=floats(env,buf,ms as usize+1);
+    if ptr.is_null(){return 0}
+    for i in 0..=ms {
+        ptr.add(i as usize).write_unaligned(Java_lagoon_RustCore_curve(env,buf,mode,i as f32/ms as f32));
+    }
+    1
+}
+#[no_mangle]
+pub unsafe extern "system" fn Java_lagoon_RustCore_springs(env:Handle,_:Handle,buf:Handle,lift:f32,drag:f32,dt:f32)->i32 {
+    let ptr=floats(env,buf,4);
+    if ptr.is_null() || !(0.0..=0.05).contains(&dt){return -1}
+    let mut steps=1;
+    while (steps as f32)<dt*240. {steps+=1;}
+    let h=dt/steps as f32;
+    let mut active=0;
+    for i in 0..2 {
+        let p=ptr.add(i*2);
+        let(mut v,mut speed)=(p.read_unaligned(),p.add(1).read_unaligned());
+        let target=if i==0{lift}else{drag};
+        for _ in 0..steps{
+            speed+=((target-v)*920.-41.*speed)*h;
+            v+=speed*h;
+        }
+        if (v-target).abs()>0.001 || speed.abs()>0.025 {active=1}
+        else {v=target;speed=0.;}
+        p.write_unaligned(v);p.add(1).write_unaligned(speed);
+    }
+    active
+}
+
+#[no_mangle]
+pub extern "system" fn Java_lagoon_RustCore_decodeSample(_:Handle,_:Handle,w:f32,h:f32,x:f32,y:f32,mode:i32)->i32{
+    if !(w>0. && h>0. && x>0. && y>0.) {return 1}
+    let mut scale=match mode{
+        0 if x>=y && w>h => (w/x).max(h/y),
+        1 => (w.min(h)/x)*6.,
+        2 => (w/x).max(h/y),
+        _ => (w/x).min(h/y)
+    };
+    scale=scale.min(16777216.);
+    if mode>=2 {
+        let n=(scale as i32).max(1);
+        return if n%2==0 {n} else {1<<(31-n.leading_zeros())}
+    }
+    if scale<1.2 && mode==0 || scale<=1. {return 1}
+    let mut n=2;
+    while if mode==1 {(n*2) as f32<=scale} else {((n*2) as f32)<scale} {n*=2;}
+    n
 }

@@ -2,9 +2,9 @@
 
 <div align="center">
 
-**[Скачать APK · 70,5 МБ](https://github.com/333unknownslayer333-ui/cclient-motion/releases/download/v13.4.7.1-motion.742119/cclient-motion-742119.apk)**　 · 　[Что нового](https://github.com/333unknownslayer333-ui/cclient-motion/releases/latest)　 · 　[Собрать из исходников](BUILD.md)
+**[Скачать APK · 70,5 МБ](https://github.com/333unknownslayer333-ui/cclient-motion/releases/download/v13.4.7.7-motion.742179/cclient-motion-742179.apk)**　 · 　[Что нового](https://github.com/333unknownslayer333-ui/cclient-motion/releases/latest)　 · 　[Собрать из исходников](BUILD.md)
 
-Android 7.0+　 /　 ARM64 и ARMv7　 /　 Сборка 742119
+Android 7.0+　 /　 ARM64 и ARMv7　 /　 Сборка 742179
 
 </div>
 
@@ -19,9 +19,13 @@ Android 7.0+　 /　 ARM64 и ARMv7　 /　 Сборка 742119
 | **Профиль** | Баннер, восемь рамок для аватарки, восемь цветов фона и семь цветов имени и цитат. Локальное оформление видите только вы. Подписку Telegram Premium оно не меняет. |
 | **Производительность** | Часть расчётов прокрутки, свайпов, сортировки диалогов и размеров изображений выполняется на Rust. |
 
+### Фон карточки «О себе»
+
+Откройте **Профиль → ⋮ → Фон карточки «О себе»** и выберите фото. Справа появится снимок, а под текстом он плавно перейдёт в цвет темы. Фон виден только вам на этом устройстве.
+
 ### Установка
 
-1. Скачайте **cclient-motion-742119.apk** из [последнего релиза](https://github.com/333unknownslayer333-ui/cclient-motion/releases/latest). ZIP с исходниками для установки не нужен.
+1. Скачайте **cclient-motion-742179.apk** из [последнего релиза](https://github.com/333unknownslayer333-ui/cclient-motion/releases/latest). ZIP с исходниками для установки не нужен.
 2. Откройте APK на Android. Motion устанавливается отдельно от официального Telegram.
 3. Откройте **Настройки → Настройки cclient** и выберите оформление.
 

@@ -90,7 +90,7 @@ public final class PillPress extends Drawable implements Choreographer.FrameCall
         float dt = lastFrame == 0 ? 1f/120f : Math.min(.05f, (now - lastFrame) * 1e-9f);
         lastFrame = now;
         boolean held = down || now < holdUntil;
-        boolean moving = lift.step(held ? 1 : 0, dt) | drag.step(down ? offset : 0, dt);
+        boolean moving = advance(held ? 1 : 0, down ? offset : 0, dt);
         float stretch = Math.abs(drag.value);
         float gain = Math.min(.14f, 18f * dp / Math.max(1, view.getWidth()));
         float sx = 1 + gain * (lift.value + .35f * stretch);
@@ -150,6 +150,24 @@ public final class PillPress extends Drawable implements Choreographer.FrameCall
     @Override public void setColorFilter(ColorFilter f) { paint.setColorFilter(f); invalidateSelf(); }
     @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
 
+    private static final ThreadLocal<java.nio.ByteBuffer> state = new ThreadLocal<>();
+    private boolean advance(float a,float b,float dt){
+        if(RustCore.ready){
+            java.nio.ByteBuffer buf=state.get();
+            if(buf==null){
+                buf=java.nio.ByteBuffer.allocateDirect(16).order(java.nio.ByteOrder.nativeOrder());
+                state.set(buf);
+            }
+            buf.putFloat(0,lift.value).putFloat(4,lift.velocity).putFloat(8,drag.value).putFloat(12,drag.velocity);
+            int result=RustCore.springs(buf,a,b,dt);
+            if(result>=0){
+                lift.value=buf.getFloat(0); lift.velocity=buf.getFloat(4);
+                drag.value=buf.getFloat(8); drag.velocity=buf.getFloat(12);
+                return result!=0;
+            }
+        }
+        return lift.step(a,dt) | drag.step(b,dt);
+    }
     static final class Spring {
         float value, velocity;
         boolean step(float target, float dt) {

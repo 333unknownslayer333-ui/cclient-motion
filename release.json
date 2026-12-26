@@ -1,17 +1,17 @@
 {
   "applicationId": "org.cclient.fork.motion",
-  "versionName": "13.4.7.1",
-  "versionCode": 742119,
-  "apk_sha256": "7fcab9f4965dcfce10367b60a791e31635e790f9252e62d52cd8998265d09ff6",
+  "versionName": "13.4.7.7",
+  "versionCode": 742179,
+  "apk_sha256": "03d1b64c98a650e089dc629662aac8aebe8dfc50ec6cabea1a4547c8c6d75381",
   "certificate_sha256": "6e7abf2df4c41ddf9d6bd43d4bbae9c8135e614ab2141305ecc4e0d8c04fd9f8",
   "upstream": "https://github.com/forkgram/TelegramAndroid.git",
   "commit": "e8c7c4ae77e416a228eeebb79f77b83b786fbffe",
   "fork_apk_sha256": "4a6d10f09360570e5f712e45d005d59f95a4dec0226ce65b7527bd42cfc1f4da",
   "jni": {
-    "lib/arm64-v8a/libccore.so": "8d48a2b934151aa9cd34ffcee977ef2b9d54ede6fb37f1f996453d9a0673fa95",
+    "lib/arm64-v8a/libccore.so": "67b07dd4adc2307b90af0fc29ba3d97f5e8ec310bcfe1f95ccb96166727ea453",
     "lib/arm64-v8a/libtmessages.49.so": "fdf2e8ee3a7018b36bcebc5ce87495929d5cfa48f7b99c0032e5384afd5cae6b",
     "lib/arm64-v8a/libtwidget.so": "8419fb2f5f15c01e1e7c90255f534c7c49e874433de9bdf7fd0c1f0d8537eeff",
-    "lib/armeabi-v7a/libccore.so": "065f84d0a67cacc114d59d3bab5821efd80aac66733c30b3d05547f88cf24d27",
+    "lib/armeabi-v7a/libccore.so": "3eff20bde5fddd3d681b44a4c822e26d1e8d4d7b63ae120bf78fecff2e52721a",
     "lib/armeabi-v7a/libtmessages.49.so": "58ea4ed9deedb40037d8e7421cc42ac83c0cc5b40cc81888d77caf96d729f7c4",
     "lib/armeabi-v7a/libtwidget.so": "79f94f477c492f8e3f27336270b9eec9d715de5d38dbf12cb4bce47b130b64dc"
   },

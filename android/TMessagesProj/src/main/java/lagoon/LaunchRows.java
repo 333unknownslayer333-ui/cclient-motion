@@ -9,6 +9,25 @@ import org.telegram.ui.Cells.DialogCell;
 /** Once per UI process. Never change recycler child properties or touch targets. */
 public final class LaunchRows {
     private static boolean played;
+    private static final class LaunchCurve {
+        static final float[] rest=build();
+        static float[] build(){
+            float[] table=new float[321];
+            if(RustCore.ready){
+                java.nio.ByteBuffer buf=java.nio.ByteBuffer.allocateDirect(table.length*4).order(java.nio.ByteOrder.nativeOrder());
+                if(RustCore.timeline(buf,0,320)){
+                    buf.asFloatBuffer().get(table);
+                    for(int i=0;i<table.length;i++)table[i]=1f-table[i];
+                    return table;
+                }
+            }
+            for(int i=0;i<table.length;i++){
+                float r=1f-i/320f;
+                table[i]=r*r*r;
+            }
+            return table;
+        }
+    }
     private long start;
     private int firstTop, rowHeight;
     private float elapsed;
@@ -46,10 +65,9 @@ public final class LaunchRows {
     public int apply(Canvas canvas, View row) {
         if (start==0) return 0;
         float index=Math.min(8f,Math.max(0f,(row.getTop()-firstTop)/(float)rowHeight));
-        float t=Math.max(0f,(elapsed-index*23f)/320f);
-        if(t>=1f)return 0;
-        float rest=1f-t;
-        rest*=rest*rest;
+        int ms=Math.max(0,Math.round(elapsed-index*23f));
+        if(ms>=320)return 0;
+        float rest=LaunchCurve.rest[ms];
         int save=canvas.save();
         canvas.translate(0,rowHeight*.30f*rest);
         float scale=1f-.045f*rest;

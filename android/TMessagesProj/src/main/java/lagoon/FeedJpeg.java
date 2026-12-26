@@ -9,6 +9,9 @@ import java.io.IOException;
 /** API 28+, decode worker only. Null means use the existing BitmapFactory path. */
 @androidx.annotation.RequiresApi(28)
 public final class FeedJpeg {
+    public static int sample(float w,float h,float x,float y,int mode){
+        return RustCore.ready && w>0 && h>0 && x>0 && y>0 ? RustCore.decodeSample(w,h,x,y,mode) : 0;
+    }
     private FeedJpeg() {}
 
     public static Bitmap decode(File file, BitmapFactory.Options opts, float width, float height) {

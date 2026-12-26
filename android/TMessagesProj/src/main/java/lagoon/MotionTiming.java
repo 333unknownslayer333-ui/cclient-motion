@@ -17,6 +17,10 @@ public final class MotionTiming {
         private Transition(int mode,int ms){
             duration=ms;
             values=new float[ms+1];
+            if(RustCore.ready){
+                java.nio.ByteBuffer b=java.nio.ByteBuffer.allocateDirect(4*values.length).order(java.nio.ByteOrder.nativeOrder());
+                if(RustCore.timeline(b,mode,ms)){b.asFloatBuffer().get(values);return;}
+            }
             for(int i=0;i<=ms;i++){
                 float t=(float)i/ms;
                 if(RustCore.ready)values[i]=RustCore.curve(mode,t);

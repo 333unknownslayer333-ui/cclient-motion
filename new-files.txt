@@ -51,6 +51,7 @@ TMessagesProj/src/main/java/lagoon/FrameBudget.java
 TMessagesProj/src/main/java/lagoon/GlassBlur.java
 TMessagesProj/src/main/java/lagoon/GlassButton.java
 TMessagesProj/src/main/java/lagoon/History.java
+TMessagesProj/src/main/java/lagoon/InfoCardPhoto.java
 TMessagesProj/src/main/java/lagoon/LaunchRows.java
 TMessagesProj/src/main/java/lagoon/LiquidLight.java
 TMessagesProj/src/main/java/lagoon/MediaBudget.java

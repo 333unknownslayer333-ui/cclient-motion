@@ -31,5 +31,8 @@ final class RustCore {
     static native byte sortRows(java.nio.ByteBuffer buffer,int count);
     static native float scrollRows(java.nio.ByteBuffer rows,int n,float wave,float speed,int dt,
                                    float top,float invRange,boolean scale);
+    static native int springs(java.nio.ByteBuffer buf,float lift,float drag,float dt);
+    static native boolean timeline(java.nio.ByteBuffer buf,int mode,int ms);
+    static native int decodeSample(float w,float h,float x,float y,int mode);
     private RustCore() {}
 }

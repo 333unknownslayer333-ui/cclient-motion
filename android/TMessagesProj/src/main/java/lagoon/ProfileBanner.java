@@ -36,10 +36,32 @@ public final class ProfileBanner {
 
     private ProfileBanner() {}
 
-    private static long userId(int account) { return UserConfig.getInstance(account).getClientUserId(); }
+    // Distinct storage and subscriptions for the two profile surfaces.
+    private static final int INFO_CARD = 1 << 20;
+
+    public static void loadInfo(View owner, int account, Consumer<Bitmap> callback) {
+        load(owner, account | INFO_CARD, callback);
+    }
+
+    public static void chooseInfo(Activity activity, int account, boolean hasImage) {
+        if (activity == null) return;
+        int slot = account | INFO_CARD;
+        if (!hasImage) {
+            pick(activity, slot);
+            return;
+        }
+        new android.app.AlertDialog.Builder(activity)
+            .setTitle("Фон карточки «О себе»")
+            .setItems(new String[]{"Заменить фото", "Убрать фото"}, (dialog, index) -> {
+                if (index == 0) pick(activity, slot);
+                else remove(activity, slot);
+            }).show();
+    }
+
+    private static long userId(int account) { return UserConfig.getInstance(account & ~INFO_CARD).getClientUserId(); }
 
     private static File file(Context context, int account, long userId) {
-        return new File(new File(context.getFilesDir(), "lagoon_profile_banners"), "user_" + userId + ".jpg");
+        return new File(new File(context.getFilesDir(), (account & INFO_CARD) != 0 ? "lagoon_profile_info" : "lagoon_profile_banners"), "user_" + userId + ".jpg");
     }
 
     public static void pick(Activity activity, int account) {
@@ -194,7 +216,7 @@ public final class ProfileBanner {
                     oriented.recycle();
                     if (userId(selectedAccount) != selectedUid || tmp.length() <= 0 || !tmp.renameTo(target)) throw new java.io.IOException();
                     MAIN.post(() -> notifyChanged(selectedAccount));
-                } catch (Exception error) { tmp.delete(); MAIN.post(() -> { Activity a = getActivity(); if (a != null) Toast.makeText(a, "Не удалось сохранить баннер", Toast.LENGTH_SHORT).show(); }); }
+                } catch (Exception error) { tmp.delete(); MAIN.post(() -> { Activity a = getActivity(); if (a != null) Toast.makeText(a, "Не удалось сохранить фото", Toast.LENGTH_SHORT).show(); }); }
             });
         }
     }

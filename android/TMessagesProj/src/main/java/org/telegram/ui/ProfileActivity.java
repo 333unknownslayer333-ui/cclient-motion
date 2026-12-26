@@ -623,6 +623,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private final static int disable_no_forwards = 47;
     private final static int send_money = 48;
     private final static int set_profile_banner = 49;
+    private final static int set_info_photo = 9055;
+    private final lagoon.InfoCardPhoto infoPhoto = new lagoon.InfoCardPhoto();
 
     private Rect rect = new Rect();
 
@@ -3318,6 +3320,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     } else {
                         presentFragment(new PeerColorActivity(0).startOnProfile().setOnApplied(ProfileActivity.this));
                     }
+                } else if (id == set_info_photo) {
+                    if (myProfile && userId != 0 && userId == getUserConfig().getClientUserId()) {
+                        lagoon.ProfileBanner.chooseInfo(getParentActivity(), currentAccount, infoPhoto.hasPhoto());
+                    }
                 } else if (id == set_profile_banner) {
                     if (myProfile && userId == getUserConfig().getClientUserId()) {
                         lagoon.ProfileBanner.pick(getParentActivity(), currentAccount);
@@ -4605,6 +4611,12 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         contentView.setClipChildren(false);
 
         listView = new ClippedListView(context, resourcesProvider) {
+            @Override
+            protected boolean drawCustomSectionBackground(Canvas canvas, RectF rect, float radius, int first, int last) {
+                return first == infoStartRow && last == infoEndRow && infoPhoto.hasPhoto()
+                        && infoPhoto.draw(canvas, rect, radius, getThemedColor(Theme.key_windowBackgroundWhite));
+            }
+
 
             private VelocityTracker velocityTracker;
 
@@ -4705,6 +4717,15 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 updateBottomButtonY();
             }
         };
+        if (myProfile && userId != 0 && userId == getUserConfig().getClientUserId()) {
+            final View target = listView;
+            lagoon.ProfileBanner.loadInfo(target, currentAccount, bitmap -> {
+                if (listView != target) return;
+                infoPhoto.set(bitmap);
+                target.invalidate();
+                glassEngine.invalidate();
+            });
+        }
         listView.setLegacySections(false);
         listView.setSections();
         listView.applyPaddingToSections = false;
@@ -13213,6 +13234,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 if (myProfile) {
                     bannerItem = otherItem.addSubItem(set_profile_banner, R.drawable.msg_gallery,
                         topView != null && topView.localCover != null ? "Заменить баннер" : "Поставить баннер");
+                    otherItem.addSubItem(set_info_photo, R.drawable.msg_gallery, "Фон карточки «О себе»");
                     setUsernameItem = otherItem.addSubItem(set_username, R.drawable.menu_username_change, getString(R.string.ProfileUsernameEdit));
                     linkItem = otherItem.addSubItem(copy_link_profile, R.drawable.msg_link2, getString(R.string.ProfileCopyLink));
                     updateItemsUsername();
