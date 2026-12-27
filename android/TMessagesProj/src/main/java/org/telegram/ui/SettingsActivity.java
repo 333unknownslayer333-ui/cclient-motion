@@ -1240,7 +1240,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             } else {
                 botDrawable.set((Drawable) null, false);
             }
-            final Long emojiStatusId = UserObject.getEmojiStatusDocumentId(user);
+            final Long emojiStatusId = UserObject.getEmojiStatusDocumentId(lagoon.LocalEmoji.status(account, user));
             emojiStatusDrawable.setColor(Theme.getColor(Theme.key_profile_verifiedBackground, resourcesProvider));
             if (emojiStatusId != null) {
                 emojiStatusDrawable.set(emojiStatusId, false);

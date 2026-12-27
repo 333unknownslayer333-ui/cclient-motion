@@ -270,8 +270,11 @@ public final class History {
    int id=page.get(i).messageOwner.id;
    if(id>0){min=Math.min(min,id);max=Math.max(max,id);}
   }
-  int lower=page.size()<count||max==0?0:min;
-  int upper=offset>0&&loadType==0&&max>0?max:Integer.MAX_VALUE;
+  // Never mix a newer page with deleted rows from before its cursor.
+  boolean forward=loadType==MessagesController.LOAD_FORWARD;
+  if(forward && max==0)return;
+  int lower=forward ? (offset>0 && offset<max ? offset+1 : min) : (page.size()<count||max==0?0:min);
+  int upper=forward || (offset>0&&loadType==0&&max>0) ? max : Integer.MAX_VALUE;
   long version;
   synchronized(emptyFrom){
    Integer floor=emptyFrom.get(d);
@@ -313,6 +316,9 @@ public final class History {
    page.extra=extra;
   }
  }
+ public static boolean isArchived(MessageObject message){
+  return removed.contains(message);
+ }
  static int compare(MessageObject a,MessageObject b){
   int diff=Integer.compare(a.messageOwner.date,b.messageOwner.date);
   return diff!=0?diff:Integer.compare(a.messageOwner.id,b.messageOwner.id);
@@ -328,7 +334,8 @@ public final class History {
       ||(Integer)field(chat,"chatMode")!=0||field(chat,"currentEncryptedChat")!=null)return args;
    boolean first=(Boolean)field(chat,"first")||((List<?>)field(chat,"messages")).isEmpty();
    if(page.isEmpty()&&!first)return args;
-   int upper=first||page.newest==0?Integer.MAX_VALUE:page.newest;
+   boolean anchored=(Integer)args[8]==3 || (Integer)args[8]==4 || (Integer)args[5]>page.newest;
+   int upper=first&&!anchored||page.newest==0?Integer.MAX_VALUE:page.newest;
    ArrayList<MessageObject> list=null;
    for(int i=0;i<page.extra.size();i++){
     MessageObject obj=page.extra.get(i);

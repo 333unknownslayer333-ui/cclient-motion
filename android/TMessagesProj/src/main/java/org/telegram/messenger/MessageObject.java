@@ -3982,7 +3982,7 @@ public class MessageObject {
         }
         int[] emojiOnly = allowsBigEmoji() ? new int[1] : null;
         messageText = Emoji.replaceEmoji(messageText, paint.getFontMetricsInt(), false, emojiOnly);
-        messageText = replaceAnimatedEmoji(messageText, entities, paint.getFontMetricsInt());
+        messageText = replaceAnimatedEmoji(messageText, paint.getFontMetricsInt());
         if (emojiOnly != null && emojiOnly[0] > 1) {
             replaceEmojiToLottieFrame(messageText, emojiOnly);
         }
@@ -8296,7 +8296,11 @@ public class MessageObject {
     }
 
     public Spannable replaceAnimatedEmoji(CharSequence text, Paint.FontMetricsInt fontMetricsInt) {
-        return replaceAnimatedEmoji(text, getEntities(), fontMetricsInt, false);
+        ArrayList<TLRPC.MessageEntity> renderEntities = getEntities();
+        if (lagoon.Zoom.localPremium && messageOwner != null && messageOwner.out) {
+            renderEntities = lagoon.LocalEmoji.display(currentAccount, getDialogId(), messageOwner.id, text, renderEntities);
+        }
+        return replaceAnimatedEmoji(text, renderEntities, fontMetricsInt, false);
     }
 
     public static Spannable replaceAnimatedEmoji(CharSequence text, ArrayList<TLRPC.MessageEntity> entities, Paint.FontMetricsInt fontMetricsInt) {

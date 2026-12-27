@@ -1,8 +1,8 @@
 {
   "applicationId": "org.cclient.fork.motion",
-  "versionName": "13.4.7.7",
-  "versionCode": 742179,
-  "apk_sha256": "03d1b64c98a650e089dc629662aac8aebe8dfc50ec6cabea1a4547c8c6d75381",
+  "versionName": "13.4.7.9",
+  "versionCode": 742199,
+  "apk_sha256": "a0667a8c4aa802d73e697872ca74a4008605208b88a1ba647c18dad11a3cc946",
   "certificate_sha256": "6e7abf2df4c41ddf9d6bd43d4bbae9c8135e614ab2141305ecc4e0d8c04fd9f8",
   "upstream": "https://github.com/forkgram/TelegramAndroid.git",
   "commit": "e8c7c4ae77e416a228eeebb79f77b83b786fbffe",

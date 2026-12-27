@@ -12064,7 +12064,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                     }
                 }
             }
-            if (checkPremiumAnimatedEmoji(currentAccount, dialog_id, parentFragment, null, message)) {
+            if (!lagoon.LocalEmoji.localText(currentAccount, dialog_id, scheduleDate) && checkPremiumAnimatedEmoji(currentAccount, dialog_id, parentFragment, null, message)) {
                 return;
             }
             if (parentFragment != null && parentFragment.forkIsExtractMediaActive()
@@ -12616,7 +12616,10 @@ public class ChatActivityEnterView extends FrameLayout implements
                 if (replyToTopMsg == null && replyingTopMessage != null) {
                     replyToTopMsg = replyingTopMessage;
                 }
+                String localEmoji = lagoon.LocalEmoji.localText(currentAccount, dialog_id, scheduleDate)
+                        ? lagoon.LocalEmoji.extract(currentAccount, textMessageString, entities) : null;
                 SendMessagesHelper.SendMessageParams params = SendMessagesHelper.SendMessageParams.of(textMessageString, dialog_id, replyingMessageObject, replyToTopMsg, messageWebPage, messageWebPageSearch, entities, null, null, notify, scheduleDate, scheduleRepeatPeriod, sendAnimationData, updateStickersOrder);
+                params.localEmoji = localEmoji;
                 params.sendMessageChatArguments = parentFragment != null ? parentFragment.getMessageChatSendParams() : null;
                 params.effect_id = effectId;
                 params.payStars = payStars;
@@ -16937,6 +16940,7 @@ public class ChatActivityEnterView extends FrameLayout implements
             emojiView.setShouldDrawBackground(false);
             emojiView.isNewHeightControl = true;
         }
+        emojiView.allowEmojisForNonPremium(lagoon.LocalEmoji.active(currentAccount));
         emojiView.setDelegate(new EmojiView.EmojiViewDelegate() {
 
             @Override

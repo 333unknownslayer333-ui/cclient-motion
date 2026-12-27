@@ -623,6 +623,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private final static int disable_no_forwards = 47;
     private final static int send_money = 48;
     private final static int set_profile_banner = 49;
+    private static final int local_status = 9056;
     private final static int set_info_photo = 9055;
     private final lagoon.InfoCardPhoto infoPhoto = new lagoon.InfoCardPhoto();
 
@@ -3320,6 +3321,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     } else {
                         presentFragment(new PeerColorActivity(0).startOnProfile().setOnApplied(ProfileActivity.this));
                     }
+                } else if (id == local_status) {
+                    if (myProfile && lagoon.LocalEmoji.active(currentAccount)) showStatusSelect();
                 } else if (id == set_info_photo) {
                     if (myProfile && userId != 0 && userId == getUserConfig().getClientUserId()) {
                         lagoon.ProfileBanner.chooseInfo(getParentActivity(), currentAccount, infoPhoto.hasPhoto());
@@ -7583,7 +7586,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     emojiStatus = status;
                 }
                 emojiStatusGiftId = gift != null ? gift.id : null;
-                getMessagesController().updateEmojiStatus(currentChat == null ? 0 : -currentChat.id, emojiStatus, gift);
+                if (currentChat == null && userId == getUserConfig().getClientUserId() && lagoon.LocalEmoji.active(currentAccount)) {
+                    lagoon.LocalEmoji.setStatus(currentAccount, documentId, until);
+                    updateProfileData(false);
+                } else                 getMessagesController().updateEmojiStatus(currentChat == null ? 0 : -currentChat.id, emojiStatus, gift);
                 if (emojiStatusDrawable != null) {
                     if (documentId == null && currentChat == null) {
                         emojiStatusDrawable.set(getPremiumCrossfadeDrawable(), true);
@@ -7607,7 +7613,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         };
         TLRPC.User user = getMessagesController().getUser(userId);
         if (user != null) {
-            popupLayout.setExpireDateHint(DialogObject.getEmojiStatusUntil(user.emoji_status));
+            popupLayout.setExpireDateHint(DialogObject.getEmojiStatusUntil(lagoon.LocalEmoji.status(currentAccount, user)));
         }
         if (emojiStatusGiftId != null) {
             popupLayout.setSelected(emojiStatusGiftId);
@@ -12510,7 +12516,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 photoBig = user.photo.photo_big;
             }
             avatarDrawable.setInfo(currentAccount, user);
-            final TLRPC.EmojiStatus emojiStatus = getMessagesController().isSuspiciousPeer(user.id) ? null : user.emoji_status;
+            final TLRPC.EmojiStatus emojiStatus = getMessagesController().isSuspiciousPeer(user.id) ? null : lagoon.LocalEmoji.status(currentAccount, user);
 
             final MessagesController.PeerColor wasPeerColor = peerColor;
             peerColor = MessagesController.PeerColor.fromCollectible(emojiStatus);
@@ -12670,7 +12676,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 if (rightIconIsStatus || rightIconIsPremium) {
                     nameTextView.setRightDrawableOutside(true);
                 }
-                if (user.self && getMessagesController().isPremiumUser(user)) {
+                if (user.self && (getMessagesController().isPremiumUser(user) || lagoon.LocalEmoji.active(currentAccount))) {
                     nameTextView.setRightDrawableOnClick(v -> {
                         showStatusSelect();
                     });
@@ -13234,6 +13240,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 if (myProfile) {
                     bannerItem = otherItem.addSubItem(set_profile_banner, R.drawable.msg_gallery,
                         topView != null && topView.localCover != null ? "Заменить баннер" : "Поставить баннер");
+                    if (lagoon.LocalEmoji.active(currentAccount)) otherItem.addSubItem(local_status, R.drawable.msg_premium_liststar, "Эмодзи-статус · локально");
                     otherItem.addSubItem(set_info_photo, R.drawable.msg_gallery, "Фон карточки «О себе»");
                     setUsernameItem = otherItem.addSubItem(set_username, R.drawable.menu_username_change, getString(R.string.ProfileUsernameEdit));
                     linkItem = otherItem.addSubItem(copy_link_profile, R.drawable.msg_link2, getString(R.string.ProfileCopyLink));

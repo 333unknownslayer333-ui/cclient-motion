@@ -2,9 +2,9 @@
 
 <div align="center">
 
-**[Скачать APK · 70,5 МБ](https://github.com/333unknownslayer333-ui/cclient-motion/releases/download/v13.4.7.7-motion.742179/cclient-motion-742179.apk)**　 · 　[Что нового](https://github.com/333unknownslayer333-ui/cclient-motion/releases/latest)　 · 　[Собрать из исходников](BUILD.md)
+**[Скачать APK · 70,6 МБ](https://github.com/333unknownslayer333-ui/cclient-motion/releases/download/v13.4.7.9-motion.742199/cclient-motion-742199.apk)**　 · 　[Что нового](https://github.com/333unknownslayer333-ui/cclient-motion/releases/latest)　 · 　[Собрать из исходников](BUILD.md)
 
-Android 7.0+　 /　 ARM64 и ARMv7　 /　 Сборка 742179
+Android 7.0+　 /　 ARM64 и ARMv7　 /　 Сборка 742199
 
 </div>
 
@@ -25,7 +25,7 @@ Android 7.0+　 /　 ARM64 и ARMv7　 /　 Сборка 742179
 
 ### Установка
 
-1. Скачайте **cclient-motion-742179.apk** из [последнего релиза](https://github.com/333unknownslayer333-ui/cclient-motion/releases/latest). ZIP с исходниками для установки не нужен.
+1. Скачайте **cclient-motion-742199.apk** из [последнего релиза](https://github.com/333unknownslayer333-ui/cclient-motion/releases/latest). ZIP с исходниками для установки не нужен.
 2. Откройте APK на Android. Motion устанавливается отдельно от официального Telegram.
 3. Откройте **Настройки → Настройки cclient** и выберите оформление.
 

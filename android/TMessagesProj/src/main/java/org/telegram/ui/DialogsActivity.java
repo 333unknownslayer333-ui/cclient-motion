@@ -3105,7 +3105,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         if (statusDrawable == null || actionBar == null) {
             return;
         }
-        Long emojiStatusId = UserObject.getEmojiStatusDocumentId(user);
+        Long emojiStatusId = UserObject.getEmojiStatusDocumentId(lagoon.LocalEmoji.status(currentAccount, user));
         statusDrawableGiftId = null;
         if (emojiStatusId != null) {
             final boolean isCollectible = user.emoji_status instanceof TLRPC.TL_emojiStatusCollectible;
@@ -3122,7 +3122,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 showSelectStatusDialog();
             });
             SelectAnimatedEmojiDialog.preload(currentAccount);
-        } else if (user != null && MessagesController.getInstance(currentAccount).isPremiumUser(user)) {
+        } else if (user != null && (MessagesController.getInstance(currentAccount).isPremiumUser(user) || (user.self && lagoon.LocalEmoji.active(currentAccount)))) {
             if (premiumStar == null) {
                 premiumStar = getContext().getResources().getDrawable(R.drawable.msg_premium_liststar).mutate();
                 premiumStar = new AnimatedEmojiDrawable.WrapSizeDrawable(premiumStar, dp(18), dp(18)) {
@@ -6121,7 +6121,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     }
                     emojiStatus = status;
                 }
-                getMessagesController().updateEmojiStatus(emojiStatus, gift);
+                if (lagoon.LocalEmoji.active(currentAccount)) lagoon.LocalEmoji.setStatus(currentAccount, documentId, until);
+                else getMessagesController().updateEmojiStatus(emojiStatus, gift);
                 if (documentId != null) {
                     animatedStatusView.animateChange(ReactionsLayoutInBubble.VisibleReaction.fromCustomEmoji(documentId));
                 }
@@ -6131,8 +6132,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 }
             }
         };
-        if (user != null && DialogObject.getEmojiStatusUntil(user.emoji_status) > 0) {
-            popupLayout.setExpireDateHint(DialogObject.getEmojiStatusUntil(user.emoji_status));
+        if (user != null && DialogObject.getEmojiStatusUntil(lagoon.LocalEmoji.status(currentAccount, user)) > 0) {
+            popupLayout.setExpireDateHint(DialogObject.getEmojiStatusUntil(lagoon.LocalEmoji.status(currentAccount, user)));
         }
         if (statusDrawableGiftId != null) {
             popupLayout.setSelected(statusDrawableGiftId);

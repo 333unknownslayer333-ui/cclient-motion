@@ -1029,6 +1029,40 @@ public class ChatActivity extends BaseFragment implements
     private boolean first = true;
     private int first_unread_id;
     private boolean loadingForward;
+    private int forwardRequest = -1;
+    private int olderRequest = -1;
+    private boolean forwardRetryUsed;
+
+    private void resetPageRequests() {
+        waitingForLoad.clear();
+        if (olderRequest >= 0) loading = false;
+        forwardRequest = olderRequest = -1;
+        loadingForward = false;
+        forwardRetryUsed = false;
+    }
+
+    private void resumeChatPages() {
+        if (paused || chatListView == null || chatAdapter == null || !chatListView.isAttachedToWindow()
+                || chatAdapter.isFiltered || chatAdapter.isFrozen || chatMode != MODE_DEFAULT) return;
+        // A forwarded-to chat can keep this fragment paused while the dialog advances.
+        if (currentEncryptedChat == null && !isThreadChat() && !isTopic && !firstLoading
+                && !messages.isEmpty() && minMessageId[0] > 0 && forwardEndReached[0] && !loadingForward) {
+            TLRPC.Dialog dialog = getMessagesController().dialogs_dict.get(dialog_id);
+            if (dialog != null && dialog.top_message > minMessageId[0]
+                    && !MessageObject.isEphemeralMessageId(dialog.top_message)
+                    && messagesDict[0].get(dialog.top_message) == null) {
+                forwardEndReached[0] = false;
+                hideForwardEndReached = false;
+                last_message_id = dialog.top_message;
+                chatAdapter.updateRowsSafe();
+                chatListView.postOnAnimation(() -> {
+                    if (!paused && chatListView != null && chatListView.isAttachedToWindow()) checkScrollForLoad(false);
+                });
+                return;
+            }
+        }
+        checkScrollForLoad(false);
+    }
     private MessageObject unreadMessageObject;
     private MessageObject scrollToMessage;
     public int highlightMessageId = Integer.MAX_VALUE;
@@ -3533,7 +3567,7 @@ public class ChatActivity extends BaseFragment implements
         startLoadFromMessageId = 0;
         firstMessagesLoaded = false;
         clearOnLoad = true;
-        waitingForLoad.clear();
+        resetPageRequests();
     }
 
     public void savePositionForTopicChange(long intoTopic) {
@@ -9970,7 +10004,7 @@ public class ChatActivity extends BaseFragment implements
                     }
                     int id = msg.getId();
 
-                    waitingForLoad.clear();
+                    resetPageRequests();
                     removeSelectedMessageHighlight();
                     scrollToMessagePosition = -10000;
                     startLoadFromMessageId = id;
@@ -10863,7 +10897,7 @@ public class ChatActivity extends BaseFragment implements
         clearOnLoadAndScrollMessageId = -1;
         firstMessagesLoaded = false;
         clearOnLoad = true;
-        waitingForLoad.clear();
+        resetPageRequests();
 
         chatMode = savedDialogId != 0 ? MODE_SAVED : MODE_DEFAULT;
         setSavedDialog(savedDialogId);
@@ -11148,7 +11182,7 @@ public class ChatActivity extends BaseFragment implements
             first = true;
             first_unread_id = 0;
             unreadMessageObject = null;
-            waitingForLoad.clear();
+            resetPageRequests();
 
             justCreatedTopic = false;
             if (message != null && topicId != 0) {
@@ -11249,7 +11283,7 @@ public class ChatActivity extends BaseFragment implements
             first = true;
             first_unread_id = 0;
             unreadMessageObject = null;
-            waitingForLoad.clear();
+            resetPageRequests();
 
             setSavedDialog(dialogId);
             TLRPC.TL_forumTopic topic = getMessagesController().getTopicsController().findTopic(-getDialogId(), dialogId);
@@ -15328,6 +15362,7 @@ public class ChatActivity extends BaseFragment implements
         AndroidUtilities.runOnUIThread(() -> {
             if (totalItemCount - firstVisibleItemFinal - visibleItemCountFinal <= checkLoadCount && !loading) {
                 if (!endReached[0]) {
+                    olderRequest = lastLoadIndex;
                     loading = true;
                     waitingForLoad.add(lastLoadIndex);
                     if (messagesByDays.size() != 0) {
@@ -15336,6 +15371,7 @@ public class ChatActivity extends BaseFragment implements
                         getMessagesController().loadMessages(dialog_id, mergeDialogId, false, 50, 0, 0, !cacheEndReached[0], minDate[0], classGuid, 0, 0, chatMode, threadMessageId, replyMaxReadId, lastLoadIndex++, isTopic);
                     }
                 } else if (mergeDialogId != 0 && !endReached[1]) {
+                    olderRequest = lastLoadIndex;
                     loading = true;
                     waitingForLoad.add(lastLoadIndex);
                     getMessagesController().loadMessages(mergeDialogId, 0, false, 50, maxMessageId[1], 0, !cacheEndReached[1], minDate[1], classGuid, 0, 0, chatMode, threadMessageId, replyMaxReadId, lastLoadIndex++, isTopic);
@@ -15343,10 +15379,12 @@ public class ChatActivity extends BaseFragment implements
             }
             if (visibleItemCountFinal > 0 && !loadingForward && firstVisibleItemFinal <= 10) {
                 if (mergeDialogId != 0 && !forwardEndReached[1]) {
+                    forwardRequest = lastLoadIndex;
                     waitingForLoad.add(lastLoadIndex);
                     getMessagesController().loadMessages(mergeDialogId, 0, false, 50, minMessageId[1], 0, true, maxDate[1], classGuid, 1, 0, chatMode, threadMessageId, replyMaxReadId, lastLoadIndex++, isTopic);
                     loadingForward = true;
                 } else if (!forwardEndReached[0]) {
+                    forwardRequest = lastLoadIndex;
                     waitingForLoad.add(lastLoadIndex);
                     getMessagesController().loadMessages(dialog_id, mergeDialogId, false, 50, minMessageId[0], 0, true, maxDate[0], classGuid, 1, 0, chatMode, threadMessageId, replyMaxReadId, lastLoadIndex++, isTopic);
                     loadingForward = true;
@@ -17255,7 +17293,7 @@ public class ChatActivity extends BaseFragment implements
         messages.clear();
         messagesByDays.clear();
         messagesByDaysSorted.clear();
-        waitingForLoad.clear();
+        resetPageRequests();
         groupedMessagesMap.clear();
         threadMessageAdded = false;
 
@@ -17380,7 +17418,7 @@ public class ChatActivity extends BaseFragment implements
             fakePostponedScroll = false;
             postponedScrollMessageId = 0;
             postponedScrollIsCanceled = false;
-            waitingForLoad.clear();
+            resetPageRequests();
 
             waitingForLoad.add(lastLoadIndex);
             AndroidUtilities.runOnUIThread(() -> {
@@ -19203,7 +19241,7 @@ public class ChatActivity extends BaseFragment implements
                 progressDialog.showDelayed(400);
             }
 
-            waitingForLoad.clear();
+            resetPageRequests();
             removeSelectedMessageHighlight();
             scrollToMessagePosition = -10000;
             startLoadFromMessageId = id;
@@ -22908,6 +22946,12 @@ public class ChatActivity extends BaseFragment implements
         if (guid != classGuid) {
             return;
         }
+        // A cancelled load must not clear the replacement timeline or consume its scroll target.
+        if (chatMode == MODE_DEFAULT && !waitingForLoad.contains(Math.abs((Integer) incomingArgs[11]))) {
+            return;
+        }
+        // Pagination belongs to the original Telegram page, not the combined UI list.
+        final int livePageSize = ((ArrayList<?>) incomingArgs[2]).size();
         final Object[] args = lagoon.History.merge(this, incomingArgs);
         int queryLoadIndex = (Integer) args[11];
         boolean doNotRemoveLoadIndex;
@@ -22995,6 +23039,15 @@ public class ChatActivity extends BaseFragment implements
             return;
         } else if (!doNotRemoveLoadIndex) {
             waitingForLoad.remove(index);
+        }
+        if (!doNotRemoveLoadIndex && queryLoadIndex == forwardRequest) {
+            forwardRequest = -1;
+            loadingForward = false;
+            forwardRetryUsed = false;
+        }
+        if (!doNotRemoveLoadIndex && queryLoadIndex == olderRequest) {
+            olderRequest = -1;
+            loading = false;
         }
         if (messages.isEmpty() && messArr.size() == 1 && MessageObject.isSystemSignUp(messArr.get(0))) {
             forceHistoryEmpty = true;
@@ -23401,7 +23454,7 @@ public class ChatActivity extends BaseFragment implements
             getMediaDataController().loadReplyMessagesForMessages(messArr, dialog_id, chatMode, 0, null, classGuid, null);
         }
         int approximateHeightSum = 0;
-        if (!chatWasReset && (load_type == 2 || load_type == 1) && messArr.isEmpty() && !isCache) {
+        if (!chatWasReset && (load_type == 2 || load_type == 1) && livePageSize == 0 && !isCache) {
             forwardEndReached[0] = true;
         }
         LongSparseArray<MessageObject.GroupedMessages> newGroups = null;
@@ -23491,7 +23544,8 @@ public class ChatActivity extends BaseFragment implements
                 endReached[loadIndex] = true;
                 cacheEndReached[loadIndex] = true;
             }
-            if (!MessageObject.isEphemeralMessageId(messageId)) {
+            final boolean archivedRow = args != incomingArgs && lagoon.History.isArchived(obj);
+            if (!archivedRow && !MessageObject.isEphemeralMessageId(messageId)) {
                 if (messageId > 0) {
                     maxMessageId[loadIndex] = Math.min(messageId, maxMessageId[loadIndex]);
                     minMessageId[loadIndex] = Math.max(messageId, minMessageId[loadIndex]);
@@ -23500,14 +23554,14 @@ public class ChatActivity extends BaseFragment implements
                     minMessageId[loadIndex] = Math.min(messageId, minMessageId[loadIndex]);
                 }
             }
-            if (obj.messageOwner.date != 0) {
+            if (!archivedRow && obj.messageOwner.date != 0) {
                 maxDate[loadIndex] = Math.max(maxDate[loadIndex], obj.messageOwner.date);
                 if (minDate[loadIndex] == 0 || obj.messageOwner.date < minDate[loadIndex]) {
                     minDate[loadIndex] = obj.messageOwner.date;
                 }
             }
 
-            if (!chatWasReset && messageId != 0 && messageId == last_message_id) {
+            if (!archivedRow && !chatWasReset && messageId != 0 && messageId == last_message_id) {
                 forwardEndReached[loadIndex] = true;
             }
 
@@ -23815,13 +23869,14 @@ public class ChatActivity extends BaseFragment implements
 
         final boolean waitForMoreMessages = isCache && load_type != 1 && messages.isEmpty() && !endReached[0] && mergeDialogId == 0 && currentEncryptedChat == null && !chatAdapter.isFiltered;
         if (load_type == 1) {
-            if (!chatWasReset && messArr.size() != count && (!isCache || currentEncryptedChat != null || forwardEndReached[loadIndex])) {
+            if (!chatWasReset && (forwardEndReached[loadIndex] ||
+                    (livePageSize < count && (!isCache || currentEncryptedChat != null)))) {
                 forwardEndReached[loadIndex] = true;
                 if (loadIndex != 1) {
                     first_unread_id = 0;
                     last_message_id = 0;
                     createUnreadMessageAfterId = 0;
-                    if (!universalNotify && !chatAdapter.isFiltered) {
+                    if (!universalNotify && !chatAdapter.isFiltered && chatAdapter.loadingDownRow >= 0) {
                         chatAdapter.notifyItemRemoved(chatAdapter.loadingDownRow);
                     }
                 }
@@ -23844,7 +23899,7 @@ public class ChatActivity extends BaseFragment implements
                 }
 
                 if (!universalNotify && !postponedScroll) {
-                    chatAdapter.notifyItemRangeInserted(1, newRowsCount);
+                    chatAdapter.notifyItemRangeInserted(Math.max(0, chatAdapter.messagesStartRow), newRowsCount);
                     chatAdapter.updateRowsSafe();
                     if (scrollToMessageObject != null) {
                         int scrollToIndex = messages.indexOf(scrollToMessageObject);
@@ -23856,7 +23911,7 @@ public class ChatActivity extends BaseFragment implements
             }
             loadingForward = false;
         } else {
-            if (messArr.size() < count && load_type != 3 && load_type != 4) {
+            if (livePageSize < count && load_type != 3 && load_type != 4) {
                 if (isCache) {
                     if (currentEncryptedChat != null || loadIndex == 1 && mergeDialogId != 0 && isEnd) {
                         endReached[loadIndex] = true;
@@ -24250,6 +24305,25 @@ public class ChatActivity extends BaseFragment implements
                     finishFragment();
                     AccountFrozenAlert.show(currentAccount);
                     return;
+                }
+            }
+            if ((Integer) args[0] == classGuid && args.length > 3 && args[3] instanceof Integer) {
+                int failed = (Integer) args[3];
+                if (failed >= 0 && (failed == forwardRequest || failed == olderRequest)
+                        && waitingForLoad.remove(Integer.valueOf(failed))) {
+                    if (failed == forwardRequest) {
+                        forwardRequest = -1;
+                        loadingForward = false;
+                        if (!paused && !forwardRetryUsed && chatListView != null) {
+                            forwardRetryUsed = true;
+                            chatListView.postDelayed(() -> {
+                                if (forwardRetryUsed && forwardRequest < 0) resumeChatPages();
+                            }, 1200);
+                        }
+                    } else {
+                        olderRequest = -1;
+                        loading = false;
+                    }
                 }
             }
         } else if (id == NotificationCenter.customStickerCreated) {
@@ -27595,7 +27669,7 @@ public class ChatActivity extends BaseFragment implements
             return;
         }
         messages.clear();
-        waitingForLoad.clear();
+        resetPageRequests();
         messagesByDays.clear();
         messagesByDaysSorted.clear();
         groupedMessagesMap.clear();
@@ -32569,6 +32643,9 @@ public class ChatActivity extends BaseFragment implements
         paused = false;
         pausedOnLastMessage = false;
         checkScrollForLoad(false);
+        if (wasPaused && chatListView != null) {
+            chatListView.postOnAnimation(this::resumeChatPages);
+        }
         if (wasPaused) {
             wasPaused = false;
             if (chatAdapter != null) {
@@ -33337,8 +33414,8 @@ public class ChatActivity extends BaseFragment implements
             return;
         }
         AlertsCreator.createDeleteMessagesAlert(this, currentUser, currentChat, currentEncryptedChat, chatInfo, mergeDialogId, finalSelectedObject, selectedMessagesIds, finalSelectedGroup, (int) getTopicId(), chatMode, null, () -> {
-            hideActionMode();
-            updatePinnedMessageView(true);
+            // Archived rows survive deletion, so the adapter may not rebind any cells.
+            clearSelectionMode(true);
         }, hideDimAfter ? () -> dimBehindView(false) : null, themeDelegate);
     }
 
@@ -41352,9 +41429,9 @@ public class ChatActivity extends BaseFragment implements
                 chatListView.setItemAnimator(chatListItemAnimator);
             }
             updateRowsInternal();
-            if (positionStart == 1 && itemCount > 0) {
+            if (positionStart == messagesStartRow && itemCount > 0) {
                 int lastPosition = positionStart + itemCount;
-                if (lastPosition >= messagesStartRow && lastPosition < messagesEndRow) {
+                if (lastPosition > messagesStartRow && lastPosition < messagesEndRow) {
                     MessageObject m1 = messages.get(lastPosition - messagesStartRow);
                     MessageObject m2 = messages.get(lastPosition - messagesStartRow - 1);
                     if (currentChat != null && m1.getFromChatId() == m2.getFromChatId() || currentUser != null && m1.isOutOwner() == m2.isOutOwner()) {
